@@ -225,13 +225,21 @@ def compute_uncertainty(
             _, _, r21 = model(x2v1)
             _, _, r22 = model(x2v2)
 
-        for rl, rs in [([r10, r11, r12], rot1), ([r20, r21, r22], rot2)]:
-            for i in range(3):
-                rl[i] = torch.stack(
-                    [ar(v, s.item(), d.item()) for v, s, d in zip(rl[i], rs, rot0)]
+        raw = {
+            "r00": r00, "r01": r01, "r02": r02,
+            "r10": r10, "r11": r11, "r12": r12,
+            "r20": r20, "r21": r21, "r22": r22,
+        }
+        for names, rs in [(("r10", "r11", "r12"), rot1), (("r20", "r21", "r22"), rot2)]:
+            for name in names:
+                raw[name] = torch.stack(
+                    [ar(v, s.item(), d.item()) for v, s, d in zip(raw[name], rs, rot0)]
                 ).squeeze(0)
 
-        tensors = torch.stack([r00, r01, r02, r10, r11, r12, r20, r21, r22], dim=0)
+        tensors = torch.stack(
+            [raw[k] for k in ("r00", "r01", "r02", "r10", "r11", "r12", "r20", "r21", "r22")],
+            dim=0,
+        )
         return torch.var(tensors, dim=0).mean().cpu().item()
 
 

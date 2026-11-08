@@ -93,7 +93,7 @@ See the paper (Table 1, Figure 3) for expected Dice/HD95 values per dataset.
 
 | Dataset | Source | N_train |
 |---------|--------|---------|
-| BraTS 2021 | https://www.kaggle.com/... | 387 |
-| Spleen (MSD) | http://medicaldecathlon.com/ | 34 |
-| FeTA | https://feta.grand-challenge.org/ | 39 |
-| DIANE | Private (contact authors) | 55 |
+| BraTS (MSD Task01) | http://medicaldecathlon.com/ | 387 |
+| Spleen (MSD Task09) | http://medicaldecathlon.com/ | 32 |
+| FeTA | https://feta.grand-challenge.org/ | 38 |
+| DIANE | Private (contact authors) | 18 |

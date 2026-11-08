@@ -29,8 +29,8 @@ For a pool of N unlabeled volumes and budget B:
 ```
 
 Gamma adapts to the dataset structure (DCR) and budget (alpha_eff):
-- High DCR (uncertain ≈ atypical) → γ closer to 0.7 → more uncertainty emphasis
-- Low/negative DCR → γ closer to 0.3 → more typicality emphasis
+- High/positive DCR (uncertain samples tend to be representative, not atypical) → γ closer to 0.7 → more uncertainty emphasis
+- Low/negative DCR (uncertain samples tend to be peripheral/atypical) → γ closer to 0.3 → more typicality emphasis
 
 ---
 
@@ -141,16 +141,16 @@ Ratio (Spearman rank correlation between uncertainty and typicality, see paper �
 
 | Dataset | Modality | Task | N_train | N_val | Classes | Budgets (20/30/40%) | DCR |
 |---------|----------|------|---------|-------|---------|----------------------|-----|
-| BraTS 2021 (MSD Task01) | Multi-param. MRI (T1, T1ce, T2, FLAIR) | Brain tumor segmentation | 387 | 97 | 3 (whole tumor, tumor core, enhancing tumor) | 77 / 116 / 155 | −0.04 |
-| Spleen (MSD Task09) | CT | Spleen segmentation | 34 | 8 | 1 | 7 / 10 / 14 | +0.29 |
-| FeTA 2022 | T2-weighted fetal brain MRI | Fetal brain anatomy segmentation | 39 | 10 | 7 | 8 / 12 / 16 | +0.23 |
+| BraTS (MSD Task01) | Multi-param. MRI (T1, T1ce, T2, FLAIR) | Brain tumor segmentation | 387 | 97 | 3 (whole tumor, tumor core, enhancing tumor) | 77 / 116 / 155 | −0.04 |
+| Spleen (MSD Task09) | CT | Spleen segmentation | 32 | 9 | 1 | 7 / 10 / 14 | +0.29 |
+| FeTA | T2-weighted fetal brain MRI | Fetal brain anatomy segmentation | 38 | 9 | 7 | 8 / 12 / 16 | +0.23 |
 | DIANE (private, NCT04328532) | T2-weighted fetal MRI (CHRU-Nancy) | Placenta + fetal body segmentation | 18 | 5 | 2 | 5 / 7 / 9 | +0.68 |
 
 ### ⬇️ Downloading the Datasets
 
 Public datasets used in this work can be downloaded from their respective official sources:
 
-- **BraTS 2021** and **Spleen (MSD Task09)** are available through the Medical Segmentation
+- **BraTS (MSD Task01)** and **Spleen (MSD Task09)** are available through the Medical Segmentation
   Decathlon:  
   👉 http://medicaldecathlon.com/
 
