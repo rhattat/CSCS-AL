@@ -190,16 +190,16 @@ dataset (DIANE, B=7, 3 seeds) with two alternative, publicly available 3D medica
 backbones in place of Swin-UNETR, keeping downstream nnU-Net training and all other design
 constants identical:
 
-| Backbone | Source | Dice (DIANE, B=7) | HD95 (mm) |
-|----------|--------|---------------------|-----------|
-| Swin-UNETR (reference) | [Tang et al., CVPR 2022](https://github.com/Project-MONAI/research-contributions) | 83.4 ± 2.5% | 14.7 ± 2.5 |
-| Models Genesis | [MrGiovanni/ModelsGenesis](https://github.com/MrGiovanni/ModelsGenesis) | 78.65 ± 1.85% | 23.23 ± 12.34 |
-| SelfMedMAE | [cvlab-stonybrook/SelfMedMAE](https://github.com/cvlab-stonybrook/SelfMedMAE) | 76.80 ± 7.84% | 23.63 ± 14.93 |
+| Backbone | Source |
+|----------|--------|
+| Swin-UNETR (reference) | [Tang et al., CVPR 2022](https://github.com/Project-MONAI/research-contributions) |
+| Models Genesis | [MrGiovanni/ModelsGenesis](https://github.com/MrGiovanni/ModelsGenesis) |
+| SelfMedMAE | [cvlab-stonybrook/SelfMedMAE](https://github.com/cvlab-stonybrook/SelfMedMAE) |
 
-Both alternatives underperform the reference backbone. This comparison swaps architecture,
-self-supervised objective, and optimizer together (not an architecture-only ablation), and
-is limited to one dataset and one budget — see the Supplementary Material (Sec. A.2.5) for
-the full adaptation details.
+This comparison swaps architecture, self-supervised objective, and optimizer together (not
+an architecture-only ablation), and is limited to one dataset and one budget. See the paper
+(Sec. 4.6) and Supplementary Material (Sec. A.2.5) for results and the full adaptation
+details.
 
 See `cscs/ssl/` for extraction wrappers.
 
