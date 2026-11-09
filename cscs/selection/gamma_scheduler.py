@@ -7,8 +7,8 @@ Formula (from paper):
     DCR = Spearman(U, T)
 
 Interpretation:
-    - DCR > 0  : uncertain samples tend to be atypical → increase uncertainty weight (gamma > 0.5)
-    - DCR < 0  : uncertain samples tend to be typical  → keep typicality weight (gamma < 0.5)
+    - DCR > 0  : difficult (uncertain) samples tend to be representative/typical → increase uncertainty weight (gamma > 0.5)
+    - DCR < 0  : difficult (uncertain) samples tend to be peripheral/atypical → keep typicality weight (gamma < 0.5)
     - gamma is clipped to [0.3, 0.7] to avoid extreme strategies
 """
 
@@ -23,7 +23,7 @@ def compute_dcr(U: np.ndarray, T: np.ndarray) -> tuple[float, float]:
     Compute DCR (Dataset Characterization Ratio).
 
     DCR = Spearman rank correlation between uncertainty U and typicality T.
-    A positive DCR means difficult (uncertain) samples tend to be atypical.
+    A positive DCR means difficult (uncertain) samples tend to be representative/typical.
 
     Args:
         U: Uncertainty scores, shape (N,)

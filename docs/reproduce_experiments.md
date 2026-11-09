@@ -87,7 +87,7 @@ python scripts/summarize_results.py \
 
 ## Expected Results
 
-See the paper (Table 1, Figure 3) for expected Dice/HD95 values per dataset.
+See the paper (Table 2, Figure 2) for expected Dice/HD95 values per dataset.
 
 ## Datasets
 

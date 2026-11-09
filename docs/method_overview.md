@@ -20,8 +20,8 @@ Unlabeled pool (N volumes)
         ▼
 [1] Dataset Characterisation
     ├── DCR = Spearman(U, T)
-    │       > 0: hard ≈ atypical → active learning beneficial
-    │       < 0: hard ≈ typical  → emphasize representativeness
+    │       > 0: hard ≈ representative/typical → emphasize uncertainty
+    │       < 0: hard ≈ peripheral/atypical     → emphasize representativeness
     ├── alpha_eff = B / sqrt(N)
     └── gamma = clip(0.5 + DCR/4 · alpha_eff/(1+alpha_eff), 0.3, 0.7)
         │
@@ -49,8 +49,8 @@ gamma = clip(0.5 + (DCR / 4) * (alpha_eff / (1 + alpha_eff)), 0.3, 0.7)
 ```
 
 - `DCR = 0`: equal weight on typicality and uncertainty (gamma = 0.5)
-- `DCR > 0`: harder samples are atypical → increase uncertainty weight (gamma > 0.5)
-- `DCR < 0`: harder samples are typical → increase typicality weight (gamma < 0.5)
+- `DCR > 0`: harder samples are representative/typical → increase uncertainty weight (gamma > 0.5)
+- `DCR < 0`: harder samples are peripheral/atypical → increase typicality weight (gamma < 0.5)
 - Larger `alpha_eff` (higher budget): moves gamma closer to the DCR-driven extreme
 
 ## Parameters

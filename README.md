@@ -8,7 +8,7 @@ combining SSL embeddings, typicality, uncertainty, and an adaptive composite sco
 > Image Segmentation"  
 > Rémi Hattat, Marine Beaumont, Charline Bertholdt, Gabriela Hossu, Olivier Morel, Bailiang Chen  
 > IADI (U1254), Inserm and Université de Lorraine, Nancy, France  
-> *[Citation placeholder — link to be added upon publication]*
+> *Submitted to Biomedical Signal Processing and Control; citation details to be added upon publication.*
 
 ![CSCS Pipeline](figures/CSCS_pipeline.png)
 
@@ -37,8 +37,8 @@ Gamma adapts to the dataset structure (DCR) and budget (alpha_eff):
 ## ⚙️ Installation
 
 ```bash
-git clone https://github.com/your-username/cscs-al.git
-cd cscs-al
+git clone https://github.com/rhattat/CSCS-AL.git
+cd CSCS-AL
 
 # Core (selection only — no GPU required)
 pip install -e .
@@ -136,15 +136,18 @@ Each selection run produces:
 
 ## 🗄️ Datasets
 
-Budgets correspond to 20% / 30% / 40% of the training pool. DCR is the Difficulty-Coverage
-Ratio (Spearman rank correlation between uncertainty and typicality, see paper §2.2).
+Budgets B are nominal 20% / 30% / 40% tiers of each training pool, rounded to the nearest
+feasible integer; the realized fraction α = B/N differs slightly from the nominal tier for
+some datasets (DIANE's budgets were rounded against the full 23-volume cohort rather than
+its 18-volume training pool, giving 28% / 39% / 50%). DCR is the Difficulty-Coverage
+Ratio (Spearman rank correlation between uncertainty and typicality, see paper Sec. 3.2).
 
-| Dataset | Modality | Task | N_train | N_val | Classes | Budgets (20/30/40%) | DCR |
-|---------|----------|------|---------|-------|---------|----------------------|-----|
-| BraTS (MSD Task01) | Multi-param. MRI (T1, T1ce, T2, FLAIR) | Brain tumor segmentation | 387 | 97 | 3 (whole tumor, tumor core, enhancing tumor) | 77 / 116 / 155 | −0.04 |
-| Spleen (MSD Task09) | CT | Spleen segmentation | 32 | 9 | 1 | 7 / 10 / 14 | +0.29 |
-| FeTA | T2-weighted fetal brain MRI | Fetal brain anatomy segmentation | 38 | 9 | 7 | 8 / 12 / 16 | +0.23 |
-| DIANE (private, NCT04328532) | T2-weighted fetal MRI (CHRU-Nancy) | Placenta + fetal body segmentation | 18 | 5 | 2 | 5 / 7 / 9 | +0.68 |
+| Dataset | Modality | Task | N_train | N_val | Classes | Budgets B (nominal %) | Realized α | DCR |
+|---------|----------|------|---------|-------|---------|------------------------|------------|-----|
+| BraTS (MSD Task01) | Multi-param. MRI (T1, T1ce, T2, FLAIR) | Brain tumor segmentation | 387 | 97 | 3 (whole tumor, tumor core, enhancing tumor) | 77 / 116 / 155 (20/30/40%) | 0.20 / 0.30 / 0.40 | −0.04 |
+| Spleen (MSD Task09) | CT | Spleen segmentation | 32 | 9 | 1 | 7 / 10 / 14 (20/30/40%) | 0.22 / 0.31 / 0.44 | +0.29 |
+| FeTA | T2-weighted fetal brain MRI | Fetal brain anatomy segmentation | 38 | 9 | 7 | 8 / 12 / 16 (20/30/40%) | 0.21 / 0.32 / 0.42 | +0.23 |
+| DIANE (private, NCT04328532) | T2-weighted fetal MRI (CHRU-Nancy) | Placenta + fetal body segmentation | 18 | 5 | 2 | 5 / 7 / 9 (20/30/40%) | 0.28 / 0.39 / 0.50 | +0.68 |
 
 ### ⬇️ Downloading the Datasets
 
@@ -167,38 +170,38 @@ and directory layout instructions.
 
 ## 🔬 SSL Feature Extraction
 
-CSCS requires a 3D SSL feature extractor to compute typicality and uncertainty scores from
-the unlabeled pool. Any 3D SSL backbone producing volume-level embeddings is compatible.
+CSCS requires a 3D SSL encoder-decoder to compute embeddings (for typicality) and
+reconstructions (for uncertainty) from the unlabeled pool. Any 3D SSL backbone exposing
+both is compatible, though results will differ from the paper's reference configuration.
 
-### Recommended backbone (used in our experiments)
+### Reference backbone (used for all main results)
 
-We use a **ResNet3D pretrained on Kinetics-400** (external, i.e. no medical fine-tuning)
-as our primary feature extractor. This is the configuration reported in all paper results.
+All results reported in the paper use the masked **Swin-UNETR** pretraining protocol of
+Tang et al., following the same SSL encoder-decoder and multi-view reconstruction protocol
+as **CSAL-3D** ([HiLab-git/CSAL-3D](https://github.com/HiLab-git/CSAL-3D)), our closest
+baseline — patch size $128^3$, masking ratio 0.3, AdamW (lr $10^{-4}$), 5,000 iterations.
 Extraction scripts and instructions are provided in
 [docs/reproduce_experiments.md](docs/reproduce_experiments.md).
 
-### Alternative: CSAL-3D embeddings
+### Backbone sensitivity (tested alternatives)
 
-The embeddings from **CSAL-3D** ([HiLab-git/CSAL-3D](https://github.com/HiLab-git/CSAL-3D))
-are fully compatible with our pipeline and offer a convenient option for direct comparison
-with the CSAL-3D baseline (which is included as a built-in method in this repository).
+The paper's backbone-sensitivity analysis (Sec. 4.6) repeats the full CSCS pipeline on one
+dataset (DIANE, B=7, 3 seeds) with two alternative, publicly available 3D medical SSL
+backbones in place of Swin-UNETR, keeping downstream nnU-Net training and all other design
+constants identical:
 
-> ⚠️ Note: results may differ from those reported in the paper, which uses the
-> Kinetics-400 ResNet3D backbone.
+| Backbone | Source | Dice (DIANE, B=7) | HD95 (mm) |
+|----------|--------|---------------------|-----------|
+| Swin-UNETR (reference) | [Tang et al., CVPR 2022](https://github.com/Project-MONAI/research-contributions) | 83.4 ± 2.5% | 14.7 ± 2.5 |
+| Models Genesis | [MrGiovanni/ModelsGenesis](https://github.com/MrGiovanni/ModelsGenesis) | 78.65 ± 1.85% | 23.23 ± 12.34 |
+| SelfMedMAE | [cvlab-stonybrook/SelfMedMAE](https://github.com/cvlab-stonybrook/SelfMedMAE) | 76.80 ± 7.84% | 23.63 ± 14.93 |
 
-### Other compatible backbones
+Both alternatives underperform the reference backbone. This comparison swaps architecture,
+self-supervised objective, and optimizer together (not an architecture-only ablation), and
+is limited to one dataset and one budget — see the Supplementary Material (Sec. A.2.5) for
+the full adaptation details.
 
-The following 3D SSL models have also been tested or are straightforward to integrate:
-
-| Backbone | Source | Notes |
-|----------|--------|-------|
-| ResNet3D (Kinetics-400) | torchvision / torchhub | **Used in paper** |
-| Swin-UNETR | [MONAI Model Zoo](https://monai.io/model-zoo) | Medical pretraining |
-| MedDINO | [LucasFidon/MedDINO](https://github.com/LucasFidon/MedDINO) | DINO-based, fetal MRI |
-| CSAL-3D embeddings | [HiLab-git/CSAL-3D](https://github.com/HiLab-git/CSAL-3D) | Compatible with CSAL-3D baseline |
-
-See `cscs/ssl/` for extraction wrappers and [docs/ssl_backbones.md](docs/ssl_backbones.md)
-for integration instructions.
+See `cscs/ssl/` for extraction wrappers.
 
 ---
 
@@ -243,8 +246,10 @@ pytest tests/ -v
 @article{hattat2026cscs,
   title   = {Dataset-Aware Cold-Start Active Learning for
              Annotation-Efficient 3D Medical Image Segmentation},
-  author  = {Hattat, Rémi and others},
-  journal = {[To be announced]},
+  author  = {Hattat, R{\'e}mi and Beaumont, Marine and Bertholdt, Charline
+             and Hossu, Gabriela and Morel, Olivier and Chen, Bailiang},
+  journal = {Biomedical Signal Processing and Control},
+  note    = {Submitted; citation details to be added upon publication},
   year    = {2026},
 }
 ```
